@@ -7,9 +7,13 @@ const FONTS = "https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;
 const SHELL = "rowcast-shell-" + VERSION, RUNTIME = "rowcast-runtime";
 const LIVE = /^(api\.open-meteo\.com|marine-api\.open-meteo\.com|api\.weather\.gc\.ca|geo\.weather\.gc\.ca|www\.ndbc\.noaa\.gov|api-iwls\.dfo-mpo\.gc\.ca)$/;
 
+// cache.addAll() is all or nothing and the whole shell is over 5 MB (the venue maps are the bulk), so only the small
+// core must succeed. The rest is filled in one at a time and a failure there never blocks the install.
+const CORE_FILES = ["./", "index.html", "callcore.js", "suncalc.js", "maplibre-gl.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+const CORE = PRECACHE.filter((u) => CORE_FILES.includes(u)), REST = PRECACHE.filter((u) => !CORE_FILES.includes(u));
 self.addEventListener("install", (e) => {
   // Fonts are best effort: a failed stylesheet fetch must not block the install.
-  e.waitUntil(Promise.all([caches.open(SHELL).then((c) => c.addAll(PRECACHE)),
+  e.waitUntil(Promise.all([caches.open(SHELL).then((c) => c.addAll(CORE).then(() => REST.reduce((p, u) => p.then(() => c.add(u).catch(() => {})), Promise.resolve()))),
     caches.open(RUNTIME).then((c) => c.add(new Request(FONTS, { mode: "no-cors" })).catch(() => {}))]).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
