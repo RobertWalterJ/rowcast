@@ -191,3 +191,20 @@ This app shares `https://robertwalterj.github.io/` with all of Robert's other ap
 - Strava: direct, device-only. Robert creates his own free Strava API app (strava.com/settings/api, callback domain robertwalterj.github.io) and pastes the Client ID and Secret into RowCast; Strava's API and token endpoint allow browser calls. Keys stay in localStorage on his phone (note: shared origin, so never put untrusted apps on robertwalterj.github.io). Garmin Connect has no personal API; Garmin rows reach RowCast by linking Garmin Connect to Strava. GPX and TCX import (file picker or Android share target) remains as a fallback.
 - Hamilton (Leander Boat Club, 50 Leander Drive): `scripts/add_venue_hamilton.py` builds the venue. Overpass would not answer, so the water outline is traced from the CHS chart image and the official chart is the base map (venue flag `chart: true`, `fetchM: 4000` for harbour chop).
 - The share card and share text never say go or stay ashore. The call is the crew's.
+
+## GitHub Actions minutes (standing rule, all of Robert's apps)
+
+Use as few Actions minutes as the work requires. Minutes are shared across
+Robert's whole GitHub account; private repositories pay for them (Windows
+runners at a higher rate), public ones get standard runners free. On
+2026-12-12 repeated releases and CI trial runs used up the allowance and
+GitHub stopped starting jobs, which blocked releases in every repo.
+
+- Batch changes into one push. Never push again just to re-run CI; test
+  locally first.
+- Workflows run only when needed: main or manual dispatch, not every
+  branch; skip documentation-only changes (`paths-ignore`); run expensive
+  jobs (Windows builds) only when they will publish.
+- No trial-and-error on CI in a private repository. If a workflow change
+  must be tried, run it once, deliberately, and say what it costs.
+- Scheduled jobs: the longest interval that still does the job.
