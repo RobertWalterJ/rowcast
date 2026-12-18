@@ -4,6 +4,8 @@ A rowing weather and planning app: go/no-go row calls, wind, waves, fog and rada
 
 Built as an installable web app for Android, hosted on GitHub Pages.
 
+Created by Robert Walter-Joseph ([@RobertWalterJ](https://github.com/RobertWalterJ)).
+
 **Status:** clickable prototype running on a data snapshot from October 2026. See `CLAUDE.md` for the full build notes and roadmap.
 
 ## Run locally

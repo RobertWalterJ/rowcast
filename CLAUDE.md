@@ -1,20 +1,20 @@
 # RowCast
 
-Rowing weather, light and water-conditions app for Robert Walter-Joseph (GitHub `RobertWalterJ`). He rows at the Argonaut Rowing Club in Toronto and races regattas such as the Head of the Trent in Peterborough. The app runs on his **Android phone** as an installable web app (PWA) served from **GitHub Pages** at `https://robertwalterj.github.io/rowcast/`.
+Rowing weather, light and water-conditions app, created by Robert Walter-Joseph ([@RobertWalterJ](https://github.com/RobertWalterJ)). It runs on **Android phones** as an installable web app (PWA) served from **GitHub Pages** at `https://robertwalterj.github.io/rowcast/`. The first venues are Argonaut Rowing Club in Toronto and the Head of the Trent course in Peterborough.
 
-This file hands over a working prototype built in a Claude (Cowork) session. Read it before changing anything.
+This file describes the working prototype. Read it before changing anything.
 
-## What he asked for
+## Goals
 
 - Detailed weather for rowing planning and live conditions: wind, gusts, waves, radar, forecast, fog and low visibility.
-- Sunrise, sunset and civil, nautical and astronomical twilight, so he knows when nav lights are needed for a morning or evening row.
+- Sunrise, sunset and civil, nautical and astronomical twilight, so rowers know when nav lights are needed for a morning or evening row.
 - Detailed mapping with strong **terrestrial and hydrographic/nautical cartography and symbology**, chosen to suit the context.
 - Big-vessel traffic and nautical charts for unfamiliar water.
 - Recent storms, tornadoes and other events that could leave debris in the water.
 - Waterway notices.
 - A lightweight, modern, visual and intuitive UI: separate screens on a **bottom tab bar**, the **map as the home screen**, and a **hamburger menu**.
 - Venues and events driven by data, never hard-coded. Head of the Trent is just the first saved event.
-- Look up regatta race schedules and load his own races and start times.
+- Look up regatta race schedules and load your own races and start times.
 - Weather on the map: wind movement, waves, visibility, radar and other cartographic layers.
 
 ## Current state
@@ -108,7 +108,7 @@ Run Blender headless: `blender -b -P blender/relief.py -- dem_trent.npy relief_t
 ## Domain facts
 
 - **Head of the Trent 2026:** Oct 2 to 4. Otonabee River and Trent Canal, Peterborough. Race course is 4.7 km this year; the finish moved to just before the Bata Library turn because of Faryon Bridge works. Crews race **upstream, northward**. The canal section is extremely narrow, with no passing. Hosted by Trent University and Peterborough Rowing Club; entries are on **RegattaCentral**.
-- **The course line is not drawn yet.** No reliable published route was found. Have Robert trace it with the draw tool, or source it, rather than guessing.
+- **The course line is not drawn yet.** No reliable published route was found. Trace it with the draw tool, or source it, rather than guessing.
 - **Venue points:**
   - Argonaut RC: 43.6321, -79.4360.
   - Bata Library: 44.3572, -78.2904.
@@ -129,7 +129,7 @@ Run Blender headless: `blender -b -P blender/relief.py -- dem_trent.npy relief_t
 1. **Make it a real PWA:** `manifest.webmanifest` with icons (render an app icon in Blender), a service worker that caches the shell, map data and sprites for offline use on the water, and an Android "Add to Home screen" install.
 2. **Live data in the browser:** Open-Meteo (forecast and marine), ECCC alerts, GeoMet radar, the NDBC buoy. Check CORS for each source. Where a source blocks CORS (likely the NDBC text feed and the notices scraping), use a scheduled GitHub Action that writes JSON into the repo, or a small Cloudflare Worker. Add a radar **loop** (GeoMet supports a TIME dimension) and lightning.
 3. **Any venue:** place search (Nominatim or Photon), then generate map data on demand. Options are live Overpass queries cached in IndexedDB, or a PMTiles base map on Pages with an OpenSeaMap raster overlay. Keep the three map modes.
-4. **Use his location:** show his position and heading on the map, plus wind relative to the boat using the shell sprite.
+4. **Use the rower's location:** show their position and heading on the map, plus wind relative to the boat using the shell sprite.
 5. **Race schedules:** RegattaCentral public pages sit behind a Cloudflare challenge, so do not scrape them. The official RegattaCentral API v4 uses OAuth2 with the user's RegattaCentral login; the client secret must live server-side (Worker). Keep heat-sheet import, and add a photo option (OCR) and `.ics` export of race times.
 6. **Ship traffic:** AIS (for example aisstream.io, which needs a key and a server relay). Until then, link out to MarineTraffic and VesselFinder.
 7. **Notices:**
@@ -139,27 +139,22 @@ Run Blender headless: `blender -b -P blender/relief.py -- dem_trent.npy relief_t
 8. **Recent severe weather and debris:** 72-hour gust, rain and thunder history (already in `fc.json`), plus links to the Northern Tornadoes Project.
 9. **Later:** course fly-through and venue preview renders in Blender, weather icon set.
 
-## Related things outside this repo
-
-- An earlier single-page version lives as a claude.ai artifact ("RowCast"). A Claude scheduled task, **"RowCast weather refresh"**, refreshes its data every 2 hours from 4am to 10pm Toronto time. Retire it once this app is live.
-- The prototype of this app is the claude.ai artifact "RowCast Prototype".
-
 ## Working conventions
 
 - Canadian context: km/h by default (knots as an option), °C, metres, America/Toronto time zone, 24-hour clock.
-- **No em dashes** in any user-facing copy or docs written for Robert.
+- **No em dashes** in user-facing copy or docs.
 - Plain, direct UI copy. Name things the way rowers do: launch, marshal, bow number, catch, steering marks.
 - Design tokens are CSS custom properties on `:root`, with dark and night variants. Keep light, dark and night working together.
 - Test at 400 px wide (Android) in light and dark. `scripts/screenshot.js` is a Playwright helper. Start a local server in `site/` first; it expects `test.html` on port 8766, so adjust it to `index.html`.
 
 ## PWA identity rules (shared origin)
 
-This app shares `https://robertwalterj.github.io/` with all of Robert's other apps, so browser storage and Chrome install records are shared. Full rules: `PWA-IDENTITY-RULES.md` in `GPA Work - Claude Cowork\PWA Repos\`.
+This app shares the origin `https://robertwalterj.github.io/` with the author's other apps, so browser storage and Chrome install records are shared. If you fork it to your own GitHub Pages, the same rules apply to your origin.
 
 - Manifest `id` is unique and never the origin root: use `/<repo>/`. `scope` and `start_url` stay in this app's own folder, with no `#fragment`.
 - Every cache, localStorage key and IndexedDB name carries this app's prefix.
 - The service worker `activate` step deletes only caches with this app's prefix (beware overlapping prefixes). Never call global `caches.match()`; use `caches.open(OWN).then(c => c.match(req))`.
 - Never serve `manifest.webmanifest` cache-first. Bump the cache name when the shell changes.
 - Never edit a generated `docs/` by hand: fix the source and rebuild.
-- Changing the id or scope makes Chrome treat this as a new app: tell Robert to uninstall and reinstall.
+- Changing the id or scope makes Chrome treat this as a new app: tell users to uninstall and reinstall.
 - If Chrome says "already installed" when it is not, add an in-page Install button (`beforeinstallprompt`) before anything drastic. Never suggest clearing site data for the whole origin without warning, because it resets every app's saved progress.
