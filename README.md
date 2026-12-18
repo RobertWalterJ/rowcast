@@ -22,3 +22,7 @@ Then open http://localhost:8000.
 Map data © OpenStreetMap contributors (ODbL), seamarks from OpenSeaMap. Bathymetry: NOAA NCEI. Terrain: AWS Terrain Tiles. Forecast: Open-Meteo. Alerts and radar: Environment and Climate Change Canada. Boat sprites and relief shading rendered in Blender.
 
 A planning aid, not a navigation chart.
+
+## Licence
+
+The code is released under the [MIT License](LICENSE), copyright Robert Walter-Joseph. Third-party data, artwork, fonts and libraries listed above keep their own licences.
